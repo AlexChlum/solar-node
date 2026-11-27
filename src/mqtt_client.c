@@ -11,7 +11,7 @@
 #include "config.h"
 #include "wifi_autoconnect.h"
 #include "dht_sensor.h"
-#include "output_control.h"
+#include "drv8833_control.h"
 #include "battery_soc.h"
 #include "ina_sensor.h"
 
@@ -372,7 +372,7 @@ static void mqtt_event_handler(struct mqtt_client *const c, const struct mqtt_ev
 					break;
 				}
 
-				int rc = output_control_set(light_on);
+				int rc = drv8833_control_set(light_on);
 				if (rc == 0) {
 					mqtt_publish_str("solar_node/switch/lights/state",
 							 light_on ? "ON" : "OFF", true);
@@ -517,8 +517,8 @@ void solar_mqtt_init(void)
 	}
 
 	dht_sensor_init();
-	if (output_control_init() < 0) {
-		LOG_WRN("Output control init failed; switch will remain unavailable");
+	if (drv8833_control_init() < 0) {
+		LOG_WRN("DRV8833 control init failed; switch will remain unavailable");
 	}
 
 	/* Register scan callbacks */

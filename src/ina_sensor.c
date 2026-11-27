@@ -12,6 +12,7 @@
 LOG_MODULE_REGISTER(ina_sensor, LOG_LEVEL_INF);
 
 #define INA_SAMPLE_PERIOD_MS 1000
+#define INA_CURRENT_SIGN_EPS_A 0.001f
 
 static const struct device *const dev_battery_ina = DEVICE_DT_GET(DT_NODELABEL(ina260));
 
@@ -63,6 +64,14 @@ static int read_battery_ina260(float *battery_v, float *battery_current_a, float
 	*battery_v = sensor_value_to_f32(&voltage_val);
 	*battery_current_a = sensor_value_to_f32(&current_val);
 	*battery_power_w = sensor_value_to_f32(&power_val);
+	/* INA260 power magnitude is valid, but sign can be ambiguous depending on
+	 * wiring/driver conventions. Keep the measured magnitude and align sign with
+	 * current direction so charge/discharge polarity is consistent. */
+	if (*battery_current_a > INA_CURRENT_SIGN_EPS_A && *battery_power_w < 0.0f) {
+		*battery_power_w = -*battery_power_w;
+	} else if (*battery_current_a < -INA_CURRENT_SIGN_EPS_A && *battery_power_w > 0.0f) {
+		*battery_power_w = -*battery_power_w;
+	}
 
 	return 0;
 }

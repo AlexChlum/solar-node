@@ -9,6 +9,6 @@ target_sources(app PRIVATE
     src/mqtt_client.c
     src/ina_sensor.c
     src/dht_sensor.c
-    src/output_control.c
+    src/drv8833_control.c
     src/battery_soc.c
 )

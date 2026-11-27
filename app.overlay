@@ -30,8 +30,7 @@
 	group1 {
 		pinmux = <I2S0_O_WS_GPIO16>,
 			 <I2S0_O_BCK_GPIO4>,
-			 <I2S0_O_SD_GPIO2>,
-			 <I2S0_I_SD_GPIO17>;
+			 <I2S0_O_SD_GPIO2>;
 	};
 };
 
@@ -50,11 +49,12 @@
 };
 
 &i2c0 {
-    status = "okay";
+	status = "okay";
 
-    ina260: ina260@40 {
-        compatible = "ti,ina260";
-        reg = <0x40>;
-        status = "okay";
-    };
+	/* Battery monitor INA260 */
+	ina260: ina260@40 {
+		compatible = "ti,ina260";
+		reg = <0x40>;
+		status = "okay";
+	};
 };
